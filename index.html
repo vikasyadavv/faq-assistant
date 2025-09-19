@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ Assistant Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 15px;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .answer-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .answer-section h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .faq-list {
+            margin-top: 30px;
+        }
+        
+        .faq-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .faq-question {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .faq-answer {
+            color: #666;
+        }
+        
+        .demo-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 FAQ Assistant</h1>
+            <p>AI-Powered Question & Answer System</p>
+        </div>
+        
+        <div class="content">
+            <div class="demo-note">
+                <strong>Demo Mode:</strong> This is a client-side demo. For the full AI-powered experience with Google Gemini, 
+                deploy the FastAPI backend or use GitHub Codespaces.
+            </div>
+            
+            <div class="input-section">
+                <label for="question">Ask me anything about our services:</label>
+                <input type="text" id="question" placeholder="e.g., What are your working hours?" />
+                <button class="button" onclick="askQuestion()">Ask Question</button>
+            </div>
+            
+            <div id="result"></div>
+            
+            <div class="faq-list">
+                <h3>📋 Available FAQs:</h3>
+                <div class="faq-item">
+                    <div class="faq-question">What are your working hours?</div>
+                    <div class="faq-answer">Our working hours are 9 AM to 6 PM, Monday to Friday.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">How can I reset my password?</div>
+                    <div class="faq-answer">You can reset your password using the 'Forgot Password' option on the login page.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">What is the refund policy?</div>
+                    <div class="faq-answer">Refunds can be requested within 30 days of purchase with a valid receipt.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">Do you offer customer support?</div>
+                    <div class="faq-answer">Yes, customer support is available 24/7 via phone, email, and chat.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FAQ database for demo - EASILY EXPANDABLE!
+        // To add more FAQs, just add new objects to this array
+        const faqs = [
+            {
+                question: "What are your working hours?",
+                answer: "Our working hours are 9 AM to 6 PM, Monday to Friday.",
+                keywords: ["working", "hours", "time", "schedule", "office"]
+            },
+            {
+                question: "How can I reset my password?",
+                answer: "You can reset your password using the 'Forgot Password' option on the login page.",
+                keywords: ["password", "reset", "forgot", "login", "account"]
+            },
+            {
+                question: "What is the refund policy?",
+                answer: "Refunds can be requested within 30 days of purchase with a valid receipt.",
+                keywords: ["refund", "return", "money", "back", "policy", "receipt"]
+            },
+            {
+                question: "Do you offer customer support?",
+                answer: "Yes, customer support is available 24/7 via phone, email, and chat.",
+                keywords: ["support", "help", "customer", "service", "contact", "phone", "email", "chat"]
+            },
+            // ADD MORE FAQs HERE - Example:
+            {
+                question: "How do I create an account?",
+                answer: "Click the 'Sign Up' button on our homepage and fill out the registration form with your details.",
+                keywords: ["account", "create", "register", "sign", "up", "signup"]
+            },
+            {
+                question: "What payment methods do you accept?",
+                answer: "We accept all major credit cards, PayPal, Apple Pay, and Google Pay.",
+                keywords: ["payment", "credit", "card", "paypal", "apple", "google", "pay"]
+            },
+            {
+                question: "How can I track my order?",
+                answer: "You can track your order using the tracking number sent to your email or by logging into your account.",
+                keywords: ["track", "order", "shipping", "delivery", "status"]
+            },
+            {
+                question: "Do you ship internationally?",
+                answer: "Yes, we ship to most countries worldwide. Shipping costs and delivery times vary by location.",
+                keywords: ["shipping", "international", "worldwide", "delivery", "countries"]
+            }
+        ];
+
+        function askQuestion() {
+            const question = document.getElementById('question').value.toLowerCase();
+            const resultDiv = document.getElementById('result');
+            
+            if (!question.trim()) {
+                resultDiv.innerHTML = '<div class="answer-section"><h3>⚠️ Please enter a question</h3></div>';
+                return;
+            }
+            
+            // Show loading
+            resultDiv.innerHTML = '<div class="loading">🔍 Searching for answer...</div>';
+            
+            // Enhanced keyword matching with scoring
+            setTimeout(() => {
+                let bestMatch = null;
+                let bestScore = 0;
+                
+                faqs.forEach(faq => {
+                    const questionWords = question.split(/\s+/).filter(word => word.length > 2);
+                    let score = 0;
+                    
+                    // Check question text
+                    const faqQuestionWords = faq.question.toLowerCase().split(/\s+/);
+                    questionWords.forEach(word => {
+                        if (faqQuestionWords.some(faqWord => faqWord.includes(word) || word.includes(faqWord))) {
+                            score += 2; // Higher weight for question matches
+                        }
+                    });
+                    
+                    // Check keywords
+                    questionWords.forEach(word => {
+                        if (faq.keywords.some(keyword => keyword.includes(word) || word.includes(keyword))) {
+                            score += 1;
+                        }
+                    });
+                    
+                    // Check answer text
+                    const faqAnswerWords = faq.answer.toLowerCase().split(/\s+/);
+                    questionWords.forEach(word => {
+                        if (faqAnswerWords.some(answerWord => answerWord.includes(word) || word.includes(answerWord))) {
+                            score += 0.5; // Lower weight for answer matches
+                        }
+                    });
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMatch = faq;
+                    }
+                });
+                
+                if (bestMatch && bestScore > 0) {
+                    resultDiv.innerHTML = `
+                        <div class="answer-section">
+                            <h3>💡 Answer Found:</h3>
+                            <p><strong>Q:</strong> ${bestMatch.question}</p>
+                            <p><strong>A:</strong> ${bestMatch.answer}</p>
+                            <p><small><em>Match confidence: ${Math.min(100, Math.round(bestScore * 20))}% | Source: FAQ Database</em></small></p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="answer-section">
+                            <h3>❓ No Match Found</h3>
+                            <p>I couldn't find a specific answer to your question.</p>
+                            <p><strong>Your question:</strong> "${document.getElementById('question').value}"</p>
+                            <p><small>Try questions about: working hours, password, refunds, support, account creation, payments, tracking, or shipping</small></p>
+                        </div>
+                    `;
+                }
+            }, 800);
+        }
+        
+        // Render FAQ list dynamically
+        function renderFAQList() {
+            const faqContainer = document.querySelector('.faq-list');
+            let faqHTML = '<h3>📋 Available FAQs:</h3>';
+            
+            faqs.forEach(faq => {
+                faqHTML += `
+                    <div class="faq-item">
+                        <div class="faq-question">${faq.question}</div>
+                        <div class="faq-answer">${faq.answer}</div>
+                    </div>
+                `;
+            });
+            
+            faqContainer.innerHTML = faqHTML;
+        }
+        
+        // Initialize FAQ list on page load
+        document.addEventListener('DOMContentLoaded', renderFAQList);
+        
+        // Allow Enter key to submit
+        document.getElementById('question').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

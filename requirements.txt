@@ -1,0 +1,7 @@
+requests
+fastapi
+pandas
+pydantic
+uvicorn
+streamlit
+python-dotenv
